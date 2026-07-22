@@ -27,7 +27,7 @@ Particle count defaults from a simple device tier (≈50k / 120k / 200k). You ca
 
 ## GitHub Pages
 
-This project is set up for a repo named **`Galaxy-Generator-v2`**.
+Live site: **https://PushchukDev.github.io/Galaxy-Generator-v2/**
 
 1. Push to `main` (workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml))
 2. Repo **Settings → Pages → Source: GitHub Actions**
