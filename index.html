@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Galaxy Studio — morphable procedural galaxies with bulge, arms, and star clusters."
+    />
+    <title>Galaxy Generator V2.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas class="webgl" aria-label="Interactive galaxy canvas"></canvas>
+
+    <header class="brand">
+      <h1 class="brand__title">Galaxy Generator V2.0</h1>
+      <p class="brand__tagline">
+        Explore elliptical, spiral, barred spiral, and irregular galaxies — then
+        share your own.
+      </p>
+    </header>
+
+    <button
+      type="button"
+      id="studio-toggle"
+      class="studio-toggle"
+      aria-controls="studio"
+      aria-expanded="true"
+    >
+      Studio
+    </button>
+
+    <aside id="studio" class="studio" aria-label="Galaxy Studio">
+      <div class="studio__header">
+        <h2 class="studio__title">Studio</h2>
+        <span class="studio__hint">Live</span>
+      </div>
+
+      <div class="studio__body">
+        <section class="studio__section">
+          <div class="seed-row">
+            <input
+              id="seed-input"
+              class="studio__input seed-row__seed"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              hidden
+              aria-hidden="true"
+              tabindex="-1"
+            />
+            <button type="button" id="seed-randomize" class="studio__btn">
+              Randomize
+            </button>
+            <button type="button" id="seed-copy" class="studio__btn studio__btn--ghost">
+              Copy Galaxy Link
+            </button>
+          </div>
+        </section>
+
+        <section class="studio__section">
+          <span class="studio__label">Galaxy type</span>
+          <div id="type-row" class="type-row" role="group" aria-label="Galaxy type"></div>
+        </section>
+
+        <details class="studio__details" id="presets-details">
+          <summary>
+            Presets
+            <span class="studio__summary-meta" id="presets-active-label"></span>
+          </summary>
+          <div id="preset-grid" class="preset-grid"></div>
+        </details>
+
+        <details class="studio__details" open>
+          <summary>Shape</summary>
+          <div class="studio__fields">
+            <label class="field">
+              <div class="field__top">
+                <span>Stars</span>
+                <span data-readout="count">0</span>
+              </div>
+              <input
+                id="count"
+                class="studio__range"
+                type="range"
+                min="100"
+                max="1000000"
+                step="100"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Radius</span>
+                <span data-readout="radius">0</span>
+              </div>
+              <input
+                id="radius"
+                class="studio__range"
+                type="range"
+                min="0.5"
+                max="60"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Star distribution</span>
+                <span data-readout="starDistribution">0</span>
+              </div>
+              <input
+                id="starDistribution"
+                class="studio__range"
+                type="range"
+                min="-100"
+                max="100"
+                step="1"
+                value="0"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Eccentricity</span>
+                <span data-readout="eccentricity">0</span>
+              </div>
+              <input
+                id="eccentricity"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Randomness</span>
+                <span data-readout="randomness">0</span>
+              </div>
+              <input
+                id="randomness"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="6"
+                step="0.001"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Random power</span>
+                <span data-readout="randomnessPower">0</span>
+              </div>
+              <input
+                id="randomnessPower"
+                class="studio__range"
+                type="range"
+                min="1"
+                max="30"
+                step="0.001"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Star size</span>
+                <span data-readout="size">0</span>
+              </div>
+              <input
+                id="size"
+                class="studio__range"
+                type="range"
+                min="0.001"
+                max="0.06"
+                step="0.0001"
+              />
+            </label>
+          </div>
+        </details>
+
+        <details class="studio__details" open>
+          <summary>Motion</summary>
+          <div class="studio__fields">
+            <label class="field field--switch">
+              <div class="field__top">
+                <span>Rotation</span>
+                <span data-readout="rotationEnabled">On</span>
+              </div>
+              <input
+                id="rotationEnabled"
+                class="studio__switch"
+                type="checkbox"
+                checked
+              />
+            </label>
+            <div id="rotation-controls" class="studio__fields--nested">
+              <label class="field">
+                <div class="field__top">
+                  <span>Rotation speed</span>
+                  <span data-readout="rotationSpeed">0</span>
+                </div>
+                <input
+                  id="rotationSpeed"
+                  class="studio__range"
+                  type="range"
+                  min="0"
+                  max="3"
+                  step="0.01"
+                />
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <details
+          class="studio__details"
+          id="arms-details"
+          data-show-types="custom,spiral,barred"
+          open
+        >
+          <summary>Arms</summary>
+          <div class="studio__fields">
+            <label class="field">
+              <div class="field__top">
+                <span>Branches</span>
+                <span data-readout="branches">0</span>
+              </div>
+              <input
+                id="branches"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="60"
+                step="1"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Spin / wind</span>
+                <span data-readout="spin">0</span>
+              </div>
+              <input
+                id="spin"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="15"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Length</span>
+                <span data-readout="armLength">0</span>
+              </div>
+              <input
+                id="armLength"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Width</span>
+                <span data-readout="armWidth">0</span>
+              </div>
+              <input
+                id="armWidth"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field" data-show-types="barred">
+              <div class="field__top">
+                <span>Arm eccentricity</span>
+                <span data-readout="armEccentricity">0</span>
+              </div>
+              <input
+                id="armEccentricity"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Taper</span>
+                <span data-readout="armTaper">0</span>
+              </div>
+              <input
+                id="armTaper"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Tip width</span>
+                <span data-readout="armTipWidth">0</span>
+              </div>
+              <input
+                id="armTipWidth"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Attach</span>
+                <span data-readout="armAttach">0</span>
+              </div>
+              <input
+                id="armAttach"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Spread</span>
+                <span data-readout="armSpread">0</span>
+              </div>
+              <input
+                id="armSpread"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Fill / vein</span>
+                <span data-readout="armFill">0</span>
+              </div>
+              <input
+                id="armFill"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+          </div>
+        </details>
+
+        <details class="studio__details" open>
+          <summary>Core</summary>
+          <div class="studio__fields">
+            <label class="field">
+              <div class="field__top">
+                <span>Core size</span>
+                <span data-readout="coreSize">0</span>
+              </div>
+              <input
+                id="coreSize"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Core shape</span>
+                <span data-readout="coreShape">0</span>
+              </div>
+              <input
+                id="coreShape"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Core emphasis</span>
+                <span data-readout="coreEmphasis">0</span>
+              </div>
+              <input
+                id="coreEmphasis"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Bulge density</span>
+                <span data-readout="bulgeStrength">0</span>
+              </div>
+              <input
+                id="bulgeStrength"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Disk thickness</span>
+                <span data-readout="diskThickness">0</span>
+              </div>
+              <input
+                id="diskThickness"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field" data-show-types="barred">
+              <div class="field__top">
+                <span>Bar length</span>
+                <span data-readout="barLength">0</span>
+              </div>
+              <input
+                id="barLength"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field" data-show-types="barred">
+              <div class="field__top">
+                <span>Bar width</span>
+                <span data-readout="barWidth">0</span>
+              </div>
+              <input
+                id="barWidth"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+          </div>
+        </details>
+
+        <details class="studio__details">
+          <summary>Star Clusters</summary>
+          <div class="studio__fields">
+            <label class="field">
+              <div class="field__top">
+                <span>Amount</span>
+                <span data-readout="clusterStrength">0</span>
+              </div>
+              <input
+                id="clusterStrength"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Count</span>
+                <span data-readout="clusterCount">0</span>
+              </div>
+              <input
+                id="clusterCount"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="24"
+                step="1"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Clump size</span>
+                <span data-readout="clusterSize">0</span>
+              </div>
+              <input
+                id="clusterSize"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Distance</span>
+                <span data-readout="clusterDistance">0</span>
+              </div>
+              <input
+                id="clusterDistance"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Orbit spread</span>
+                <span data-readout="clusterOrbitSpread">0</span>
+              </div>
+              <input
+                id="clusterOrbitSpread"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Thickness</span>
+                <span data-readout="clusterThickness">0</span>
+              </div>
+              <input
+                id="clusterThickness"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Brightness</span>
+                <span data-readout="clusterBrightness">0</span>
+              </div>
+              <input
+                id="clusterBrightness"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+          </div>
+        </details>
+
+        <details class="studio__details">
+          <summary>Color</summary>
+          <div class="studio__fields">
+            <div class="field__colors">
+              <label>
+                Inside
+                <input id="insideColor" type="color" />
+              </label>
+              <label>
+                Outside
+                <input id="outsideColor" type="color" />
+              </label>
+            </div>
+            <label class="field">
+              <div class="field__top">
+                <span>Color falloff</span>
+                <span data-readout="colorFalloff">0</span>
+              </div>
+              <input
+                id="colorFalloff"
+                class="studio__range"
+                type="range"
+                min="0.3"
+                max="2.5"
+                step="0.01"
+              />
+            </label>
+          </div>
+        </details>
+
+        <details class="studio__details">
+          <summary>Atmosphere</summary>
+          <div class="studio__fields">
+            <label class="field">
+              <div class="field__top">
+                <span>Bloom</span>
+                <span data-readout="bloomStrength">0</span>
+              </div>
+              <input
+                id="bloomStrength"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1.5"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Bloom radius</span>
+                <span data-readout="bloomRadius">0</span>
+              </div>
+              <input
+                id="bloomRadius"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+            <label class="field">
+              <div class="field__top">
+                <span>Bloom threshold</span>
+                <span data-readout="bloomThreshold">0</span>
+              </div>
+              <input
+                id="bloomThreshold"
+                class="studio__range"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+              />
+            </label>
+          </div>
+        </details>
+
+        <details class="studio__details" id="nebula-details">
+          <summary>Nebula</summary>
+          <div class="studio__fields">
+            <label class="field field--switch">
+              <div class="field__top">
+                <span>Enabled</span>
+                <span data-readout="nebulaEnabled">Off</span>
+              </div>
+              <input id="nebulaEnabled" class="studio__switch" type="checkbox" />
+            </label>
+            <div id="nebula-controls" class="studio__fields studio__fields--nested">
+              <label class="field">
+                <div class="field__top">
+                  <span>Intensity</span>
+                  <span data-readout="nebulaIntensity">0</span>
+                </div>
+                <input
+                  id="nebulaIntensity"
+                  class="studio__range"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                />
+              </label>
+              <label class="field">
+                <div class="field__top">
+                  <span>Height</span>
+                  <span data-readout="nebulaHeight">0</span>
+                </div>
+                <input
+                  id="nebulaHeight"
+                  class="studio__range"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                />
+              </label>
+              <label class="field">
+                <div class="field__top">
+                  <span>Softness</span>
+                  <span data-readout="nebulaSoftness">0</span>
+                </div>
+                <input
+                  id="nebulaSoftness"
+                  class="studio__range"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                />
+              </label>
+              <label class="field">
+                <div class="field__top">
+                  <span>Density</span>
+                  <span data-readout="nebulaDensity">0</span>
+                </div>
+                <input
+                  id="nebulaDensity"
+                  class="studio__range"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                />
+              </label>
+              <label class="field">
+                <div class="field__top">
+                  <span>Swirl</span>
+                  <span data-readout="nebulaSwirl">0</span>
+                </div>
+                <input
+                  id="nebulaSwirl"
+                  class="studio__range"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                />
+              </label>
+            </div>
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
