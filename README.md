@@ -41,27 +41,10 @@ Local override (see [`.env.example`](.env.example)):
 VITE_BASE_PATH=/
 ```
 
-## Moving to a fresh repo
-
-When you create **Galaxy-Generator-v2**:
-
-1. Copy the working tree (source + configs), not necessarily this git history
-2. Confirm no `.env` or credential files are included
-3. `npm install && npm run build`
-4. Push and enable Pages as above
-
-## Secrets hygiene
-
-This app needs **no secrets**. Still:
-
-- Never commit `.env`, keys, PEM files, or `*credentials*.json`
-- `.gitignore` already excludes common secret patterns
-- Only public Vite vars belong in `.env.example` (e.g. `VITE_BASE_PATH`)
-- Before any first push to a new remote, search the tree for tokens/keys
-
 ## Stack
 
 - Vite 7 + TypeScript
 - Three.js (WebGL points + custom GLSL)
 - EffectComposer / UnrealBloomPass
 - Custom Studio UI (no debug GUI library)
+ 
