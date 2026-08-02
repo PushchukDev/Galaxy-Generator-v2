@@ -1,6 +1,6 @@
 # Galaxy Generator v2
 
-**Galaxy Studio** — a client-only procedural galaxy playground built with **TypeScript**, **Vite**, and **Three.js**. No backend, no API keys.
+**Galaxy Studio** — a client-only procedural galaxy playground built with **TypeScript**, **Vite**, and **Three.js**.
 
 Morph across **elliptical**, **spiral**, **barred spiral**, and **irregular** classes. Selecting a type loads its default shape and shows that type’s presets (3 each, 1 for irregular). Layer a central bulge, dust lanes, and star clusters. Every look is driven by a **seed** and can be shared via URL.
 
@@ -28,10 +28,6 @@ Particle count defaults from a simple device tier (≈50k / 120k / 200k). You ca
 ## GitHub Pages
 
 Live site: **https://PushchukDev.github.io/Galaxy-Generator-v2/**
-
-1. Push to `main` (workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml))
-2. Repo **Settings → Pages → Source: GitHub Actions**
-3. Site URL: `https://<user>.github.io/Galaxy-Generator-v2/`
 
 If the repo name differs, set `VITE_BASE_PATH` in the workflow (and locally when previewing) to match, e.g. `/My-Repo-Name/`.
 
